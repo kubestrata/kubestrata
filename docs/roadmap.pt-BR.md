@@ -2,9 +2,9 @@
 
 [English](roadmap.md)
 
-O kubestrata está na 0.1.x. A próxima release, 0.2.0, traz o trabalho da primeira execução num
-OpenShift e de uma revisão independente do projeto. Uma `1.0.0-rc.1` vem depois que uma comparação
-OpenShift → EKS for conferida à mão numa migração real, e então a 1.0.0.
+O kubestrata está na 0.2.x. A 0.2.0 trouxe o trabalho da primeira execução num OpenShift e de uma
+revisão independente do projeto; a 0.2.1 é uma release de segurança. Uma `1.0.0-rc.1` vem depois
+que uma comparação OpenShift → EKS for conferida à mão numa migração real, e então a 1.0.0.
 
 ## Checklist da 1.0
 

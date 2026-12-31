@@ -3,6 +3,25 @@
 All notable changes to this project are documented here. Versions follow
 [Semantic Versioning](https://semver.org).
 
+## 0.2.1 — 2026-12-31
+
+Security:
+
+- Built with Go 1.27.5 (was 1.27.4) and `golang.org/x/net` v0.64.0 (was v0.62.0). `govulncheck`
+  found 4 vulnerabilities reachable from kubestrata 0.1.3–0.2.0 through the Kubernetes client
+  (HTTP/2, IDNA, HTTPS proxy pooling) and `encoding/json`: GO-2026-7052, GO-2026-7051,
+  GO-2026-7049, GO-2026-7038; two more in imported standard-library packages are not called
+  (GO-2026-7039, GO-2026-7037). Upgrade from 0.2.0 or earlier. `x/sync`, `x/sys`, `x/term` and
+  `x/text` moved with `go get`.
+
+Dependencies:
+
+- `k8s.io/client-go` and `k8s.io/apimachinery` v0.38.0 (was v0.37.2), no change in behavior found
+  for the list/get, discovery, Table and kubeconfig paths kubestrata uses; e2e on the kuberito lab
+  passes.
+- `charm.land/fang/v2` v2.1.0 (was v2.0.1): adds `kubestrata completion nushell`; help and flag
+  errors unchanged. `spf13/pflag` v1.1.0 comes with it.
+
 ## 0.2.0 — 2026-11-28
 
 - `--redact` masks OpenShift values: the `<cluster>.<base domain>` part of API hosts
