@@ -2,9 +2,9 @@
 
 [Português](roadmap.pt-BR.md)
 
-kubestrata is at 0.1.x. The next release, 0.2.0, carries the work from the first run on OpenShift
-and from an independent review of the project. A `1.0.0-rc.1` follows once an OpenShift → EKS
-comparison has been checked by hand on a real migration, then 1.0.0.
+kubestrata is at 0.2.x. 0.2.0 carried the work from the first run on OpenShift and from an
+independent review of the project; 0.2.1 is a security release. A `1.0.0-rc.1` follows once an
+OpenShift → EKS comparison has been checked by hand on a real migration, then 1.0.0.
 
 ## 1.0 checklist
 
