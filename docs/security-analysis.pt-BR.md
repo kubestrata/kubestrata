@@ -53,7 +53,7 @@ do [`go.mod`](../go.mod) (o workflow de release lê essa linha). Um advisory nov
 ## Repetir as checagens numa release
 
 ```sh
-v=0.2.0
+v=0.2.1
 gh release download "v${v}" -R kubestrata/kubestrata -p "kubestrata_${v}_linux_amd64.tar.gz"
 tar -xzf "kubestrata_${v}_linux_amd64.tar.gz" kubestrata
 go version kubestrata                                   # toolchain do Go que compilou o binário
@@ -86,6 +86,15 @@ ou mais nova.
 | CodeQL (Go, Actions, JavaScript/TypeScript) | 0 alertas |
 | Alertas do Dependabot, secret scanning | 0 abertos |
 | `zizmor` | nenhum achado |
+
+### 2026-12-31, versão 0.2.0 (commit `098edbd`)
+
+| Ferramenta | Achado | Desfecho |
+|---|---|---|
+| `govulncheck` | 4 vulnerabilidades alcançáveis, na biblioteca padrão e em `golang.org/x/net` v0.62.0, através do cliente Kubernetes (`internal/kube/source.go`, `ClusterSource.ListSecretsMeta` → `rest.Request.Do`) e de `encoding/json`: GO-2026-7052, GO-2026-7051, GO-2026-7049, GO-2026-7038. Corrigidas no Go 1.27.5 e no `golang.org/x/net` v0.64.0 | corrigido na 0.2.1: compilada com Go 1.27.5, `golang.org/x/net` v0.64.0 |
+| `govulncheck` | mais 2 em pacotes importados da biblioteca padrão, não chamadas: GO-2026-7039, GO-2026-7037 | corrigido na 0.2.1: Go 1.27.5 |
+
+As versões 0.1.3 a 0.2.0 têm as vulnerabilidades acima. Atualize para a 0.2.1 ou mais nova.
 
 ### Achados do `gosec` aceitos
 
