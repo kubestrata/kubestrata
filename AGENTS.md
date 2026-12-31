@@ -1,7 +1,7 @@
 ---
 type: guide
 summary: "Contrato de contexto do repo kubestrata para agentes: CLI Go (MIT) que coleta inventário somente leitura de clusters Kubernetes e gera visão HTML offline por idade (centro = recente) e comparação lado a lado para migração."
-updated: 2026-11-27
+updated: 2026-12-31
 tags: [agents, kubernetes, migration, inventory]
 ---
 
@@ -28,14 +28,14 @@ Ferramenta de domínio com repo próprio, como o `costgate`.
 |---|---|---|
 | `cmd/kubestrata` | Go 1.27 | versão por `-X main.version` ou `debug.ReadBuildInfo` |
 | `internal/cli` | Cobra + Fang v2 (`charm.land/fang/v2`) | `--format text\|json`, JSON com `schema_version` 1 |
-| `internal/kube` | client-go v0.37 | kubeconfig (regras padrão, exec plugins); `ClusterSource` só list/get; Secrets via Table |
+| `internal/kube` | client-go v0.38 | kubeconfig (regras padrão, exec plugins); `ClusterSource` só list/get; Secrets via Table |
 | `internal/collect` | projeção por kind | `Source` (interface) testável sem cluster; agregação, arestas, fingerprint, distro |
 | `internal/snapshot` | contrato JSON `schema_version` 1 | gzip; recusa versão maior |
 | `internal/cache` | `~/Library/Caches/kubestrata` (`KUBESTRATA_CACHE_DIR`) | `clusters/<id>/<stamp>.json.gz` + `contexts.json`; escrita atômica |
 | `internal/compare` | Go puro, determinístico | pares por `group/Kind/ns/name`: equal, drift (fatos fora do `volatile` de `collect.go`), pending, new; resumo e cobertura por namespace |
 | TUI | — | não existe; foi do plano da 0.1 (F1) para a F3 do `docs/design.md` |
 | Site (F1) | HTML+CSS+JS inline (`web/`), zero CDN, canvas 2D, layout polar determinístico | `render` (um cluster) e `compare` (dois painéis, modo de cor `state`, tabela de cobertura); modelo de referência: `leosavio-org/knowledge/views/grafo.html` |
-| CI | GitHub Actions `.github/workflows/ci.yml` + `lab.yml` | lint (gofmt, vet incl. tag `lab`, staticcheck v0.8.2, cross-compile darwin/linux × arm64/amd64) e `go test -race`; `lab.yml` instala o kuberito da release (versão fixada, checksum + cosign), `kuberito up --profile full`, `make lab-test` e `make page-check`, só com a variável `KUBERITO_PUBLIC=true` (o kuberito é público) |
+| CI | GitHub Actions `.github/workflows/ci.yml` + `lab.yml` | lint (gofmt, vet incl. tag `lab`, staticcheck v0.8.2, cross-compile darwin/linux × arm64/amd64) e `go test -race`; `lab.yml` instala o kuberito da release (versão fixada, hoje v0.2.2; checksum + cosign), `kuberito up --profile full`, `make lab-test` e `make page-check`, só com a variável `KUBERITO_PUBLIC=true` (o kuberito é público) |
 | Release | `.github/workflows/release.yml` (tag `v*`) | testes, binários darwin/linux × arm64/amd64, smoke do linux/amd64, `checksums.txt` assinado com cosign keyless, release no GitHub e `Formula/kubestrata.rb` no `kubestrata/homebrew-tap` (deploy key só de escrita no tap, secret `HOMEBREW_TAP_DEPLOY_KEY`; pré-release não mexe no tap) |
 | Smoke de instalação | `.github/workflows/install-smoke.yml` + `scripts/smoke-check.sh` | brew, `go install` e tarball assinado em 4 runners; disparado pelo último job do `release.yml` (`workflow_dispatch`), toda terça e à mão |
 | PyPI | job `pypi` do `release.yml` + `scripts/build-wheels.py` | wheel por plataforma com o binário do archive assinado (cosign e checksum conferidos antes); Trusted Publishing da conta `leosavio`, environments `testpypi` (tag com `-`) e `pypi` (tag final), só tags `v*` |
@@ -45,7 +45,26 @@ Design completo: `docs/design.md`.
 
 ## Estado atual (onde parei)
 
-> Última atualização: 2026-11-28 (release 0.2.0)
+> Última atualização: 2026-12-31 (release 0.2.1)
+
+2026-12-31, manutenção, release 0.2.1 de segurança. `security.yml` semanal vermelho desde
+2026-12-15 (run 52342451428 de 2026-12-28): `govulncheck` com GO-2026-7052, -7051, -7049 e -7038
+alcançáveis pelo client-go (`ListSecretsMeta` → `rest.Request.Do`) e por `encoding/json`; corrigido
+com Go 1.27.5 e `golang.org/x/net` v0.64.0 (PR #25). `install-smoke.yml` semanal vermelho em
+2026-12-22 e 2026-12-29 por falta de runner macOS do GitHub ("The job was not acquired by Runner of
+type hosted even after multiple attempts", jobs cancelados sem step); causa fora do repo, rerun dos
+jobs cancelados do run 52565226316 verde.
+Dependabot: #23 (fang v2.1.0, traz `completion nushell` e pflag v1.1.0; help e erro de flag iguais)
+e #21 (client-go/apimachinery v0.38.0) mergeados depois de rebase; #24 (setup-uv v10.4.2,
+codeql-action/upload-sarif v4.39.7) substituído pelo #26 porque o Dependabot não rebaseou. PR #28:
+`lab.yml` no kuberito v0.2.2 (`KUBERITO_VERSION` e `KUBERITO_SHA256` juntos, cosign conferido).
+Release 0.2.1 (PR #27): `v0.2.1-rc.1` no TestPyPI, final 32 min depois, `v0.2.1` no PyPI; 10
+assets, `cosign verify-blob`, `gh attestation verify` (provenance SLSA e SBOM, darwin/arm64 e
+linux/amd64), `govulncheck -mode binary` no linux/amd64 sem achados, fórmula do tap em 0.2.1, 4
+wheels com attestation PEP 740, install-smoke 16/16 nas duas tags (sem `unknown revision` no proxy
+do Go desta vez).
+Gates no `main` final `e934210` com o lab do kuberito v0.2.2: `make check`, `collect` (source 406,
+target 233 recursos, 0 erros), `make lab-test` PASS e `make page-check` 35/35.
 
 2026-11-28: PR #17 (K12–K30) mergeado com os follow-ups da revisão: Ingress→HTTPRoute pareado
 como Route→HTTPRoute; kinds de plataforma fora das contagens e da cobertura do `compare`; usuário
@@ -159,6 +178,8 @@ verdade-base do lab: 0 divergência, 0 vazamento.
 - [ ] K1: site do `diff` (exige mudar a chave dos arquivos `data/<cluster_id>.js`); K7 custo por recurso a partir de export do Kubecost/OpenCost (fora desta rodada)
 - [x] Teste de campo no OpenShift e revisão independente: K12–K30 (2026-11-27, PR #17)
 - [x] Release 0.2.0 (2026-11-28): SBOM, provenance e PyPI exercitados
+- [x] Release 0.2.1 (2026-12-31): Go 1.27.5 e x/net v0.64.0 (GO-2026-7052 e mais 3), lab no
+  kuberito v0.2.2
 - [ ] Piloto OpenShift → EKS conferido à mão; `1.0.0-rc.1` (`docs/roadmap.md`)
 - [ ] Issue #18: `--redact-domain`
 - [ ] F3: TUI interativa (saiu do plano da F1); teste de não vazamento sobre o site; golden de render
