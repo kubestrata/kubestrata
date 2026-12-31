@@ -28,8 +28,8 @@ jobs:
       # The kuberito release the lab comes from: archive checked against checksums.txt, whose
       # keyless signature must come from kuberito's release workflow at this tag, and against the
       # sha256 pinned here (linux/amd64 archive), so a re-published release cannot change it.
-      KUBERITO_VERSION: "0.2.0"
-      KUBERITO_SHA256: 5b5f4cc85a062ba92e4418d98cdfc72f4b93721b3e9b75d1036fc191c696ee2e
+      KUBERITO_VERSION: "0.2.2"
+      KUBERITO_SHA256: 10b06856a74289ce4cdecb19457c8a4c550165aca8b0fe4b01837518478d766e
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
